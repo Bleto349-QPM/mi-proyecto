@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solución examen satelital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: profesor claro y metódico, cuaderno de ingeniero resuelto.
+   IDEA: la hoja de examen resuelta con el formulario abierto al lado; cada fórmula lleva su etiqueta de página.
+   PICTURE: diagrama del enlace Hub→GEO→VSAT, geometría de la lluvia y barras de interferencias/presupuesto.
+   COLOUR and TYPE: hielo #dff1f7, tinta #06222e, rosa #ff2e7e para resultados; Space Grotesk + Inter.
+   LAYOUT: bandas a todo ancho, una por pregunta; pasos numerados en una columna con figuras al lado en pantallas anchas. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0c3141);--ink:light-dark(#06222e,#e4f3f8);--mut:light-dark(#3d5d6b,#9cc0cd);--line:light-dark(#b9dbe6,#1d4d60);--hot:#ff2e7e;--hotbg:light-dark(#ffe3ee,#43142a);--blue:light-dark(#0a6f93,#5cc8ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px;margin-top:1.4em}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+.alt{background:var(--card)}
+.scroll{overflow-x:auto}pre,.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:8px;padding:10px max(5vw,16px);background:var(--ink);white-space:nowrap}
+nav a{flex:none;color:var(--bg);text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}
+nav a:hover,nav a:focus-visible{background:var(--hot);color:#fff;outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+p{max-width:70ch}
+.lead{font-size:17px;color:var(--mut)}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.grid.two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.f{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;overflow-x:auto}
+.alt .f{background:var(--bg)}
+.f .src{display:inline-block;font-size:13px;font-weight:600;color:var(--blue);margin-bottom:6px}
+.eq{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:19px;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.fr>span{padding:0 4px}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;margin:18px 0}
+.n{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-family:"Space Grotesk"}
+.res{background:var(--hotbg);border-left:5px solid var(--hot);padding:12px 16px;border-radius:8px;margin:12px 0}
+.res b{color:var(--hot)}
+.big{font-family:"Space Grotesk";font-size:clamp(22px,3vw,30px);font-weight:700}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:var(--card)}
+.alt table{background:var(--bg)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+td.r,th.r{text-align:right;white-space:nowrap}
+th{font-family:"Space Grotesk";font-size:14px}
+tr.tot td{font-weight:700;color:var(--hot)}
+.note{font-size:14px;color:var(--mut)}
+.bars .row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar{height:20px;border-radius:4px;background:var(--blue)}.bar.rain{background:var(--hot)}
+.bars .v{text-align:right;white-space:nowrap}
+svg text{font-family:Inter,sans-serif}
+.pic{background:var(--card);border-radius:14px;padding:10px;border:1px solid var(--line)}
+.alt .pic{background:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border-radius:12px;padding:14px;border:1px solid var(--line)}
+.kpi div:first-child{font-size:14px;color:var(--mut)}.kpi .big{color:var(--hot)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.eq{font-size:17px}.bars .row{grid-template-columns:7em minmax(0,1fr) 4em}}
+@media(prefers-reduced-motion:no-preference){.bar{animation:g .9s ease-out both}@keyframes g{from{transform:scaleX(0);transform-origin:left}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>Examen de Comunicaciones Satelitales resuelto paso a paso</h1>
+<p class="lead">Tres preguntas: interferencias (P1), balance del enlace Ka 30/20 GHz (P2) y atenuación por lluvia según UIT‑R P.618 (P3). Cada fórmula indica la página del <b>Formulario de Comunicaciones Satelitales</b> del curso de donde se toma.</p>
+<div class="kpis">
+<div class="kpi"><div>P1 · C/(N+I) total</div><div class="big">9.68 / 5.75 dB</div><div class="note">cielo claro / lluvia</div></div>
+<div class="kpi"><div>P2 · C/N₀ enlace</div><div class="big">68.55 / 62.98 dB‑Hz</div><div class="note">cielo claro / lluvia</div></div>
+<div class="kpi"><div>P2 · Eb/N₀ enlace</div><div class="big">2.53 / −3.04 dB</div><div class="note">cielo claro / lluvia</div></div>
+<div class="kpi"><div>P3 · A lluvia (99.92 %)</div><div class="big">5.6 / 18.7 dB</div><div class="note">Lima / Contamana</div></div>
+</div>
+</div></header>
+
+<nav class="scroll"><a href="#p1">Pregunta 1</a><a href="#p2">Pregunta 2</a><a href="#p3">Pregunta 3</a><a href="#formulas">Resumen de fórmulas</a></nav>
+
+<!-- ===================== P1 ===================== -->
+<section class="band alt" id="p1"><div class="wrap">
+<h2>Pregunta 1: interferencia acumulada y C/(N+I)</h2>
+<p>Las interferencias son potencias independientes que <b>se suman en lineal</b>, nunca en dB. Por eso cada C/I en dB se pasa a I/C lineal (10<sup>−x/10</sup>), se suman, y el total vuelve a dB.</p>
+<div class="grid two">
+<div>
+<div class="step"><div class="n">1</div><div>
+<b>C/I acumulada.</b>
+<div class="f"><span class="src">Formulario · pág. 6</span><br><span class="eq">(C/I)<sub>total,dB</sub> = −10·log [ Σ<sub>k=1..n</sub> 10<sup>−(C/I)<sub>k,dB</sub>/10</sup> ]</span></div>
+</div></div>
+<div class="step"><div class="n">2</div><div>
+<b>Combinar con el ruido térmico.</b>
+<div class="f"><span class="src">Formulario · pág. 6</span><br><span class="eq">(C/(N+I))<sub>total,dB</sub> = −10·log { 10<sup>−(C/N)/10</sup> + 10<sup>−(C/I)<sub>total</sub>/10</sup> }</span></div>
+<p class="note">Equivale a 1/(C/(N+I)) = 1/(C/N) + 1/(C/I) en lineal (misma página).</p>
+</div></div>
+<div class="step"><div class="n">3</div><div>
+<b>Ejemplo de un término:</b> C/I<sub>ASI</sub> = 26 dB → 10<sup>−2.6</sup> = 0.002512. Con lluvia la única que cambia es la polarización cruzada (20 → 13 dB), porque la lluvia despolariza la señal; el C/N baja de 14 a 8 dB.
+</div></div>
+</div>
+<div class="pic">
+<p style="margin:6px 4px 10px"><b>Peso de cada interferencia</b> (I/C lineal ×1000; cuanto más larga la barra, más daña)</p>
+<div class="bars" id="bars"></div>
+<p class="note" style="margin:8px 4px">Azul: cielo claro · Rosa: bajo lluvia. Intermodulación y polarización cruzada (con lluvia) dominan.</p>
+</div>
+</div>
+
+<div class="scroll"><table class="stack">
+<thead><tr><th>Fuente</th><th class="r">C/I claro (dB)</th><th class="r">I/C claro</th><th class="r">C/I lluvia (dB)</th><th class="r">I/C lluvia</th></tr></thead>
+<tbody id="t1"></tbody></table></div>
+
+<div class="res">
+<table style="background:transparent"><thead><tr><th>Símbolo</th><th class="r">Cielo claro</th><th class="r">Bajo lluvia</th></tr></thead>
+<tbody>
+<tr><td>Σ I/C</td><td class="r">0.067733</td><td class="r">0.107851</td></tr>
+<tr><td><b>C/I<sub>total</sub></b></td><td class="r"><b>11.69 dB</b></td><td class="r"><b>9.67 dB</b></td></tr>
+<tr><td>N/C = 10<sup>−C/N/10</sup></td><td class="r">0.039811</td><td class="r">0.158489</td></tr>
+<tr><td>Σ (I+N)/C</td><td class="r">0.107544</td><td class="r">0.266340</td></tr>
+<tr><td><b>C/(N+I)<sub>total</sub></b></td><td class="r"><b>9.68 dB</b></td><td class="r"><b>5.75 dB</b></td></tr>
+</tbody></table>
+<p class="note">Cálculo: −10·log(0.067733) = 11.69 dB; −10·log(0.107544) = 9.68 dB; −10·log(0.107851) = 9.67 dB; −10·log(0.266340) = 5.75 dB.</p>
+</div>
+</div></section>
+
+<!-- ===================== P2 ===================== -->
+<section class="band" id="p2"><div class="wrap">
+<h2>Pregunta 2: balance del enlace Ka (30/20 GHz)</h2>
+<p>Portadora SCPC de 4 MHz, R<sub>b</sub> = 4 Mbps. El Hub (estación A) sube a 30 GHz al satélite GEO, y el satélite baja a 20 GHz a la VSAT (estación B).</p>
+
+<div class="pic" style="margin:16px 0">
+<svg viewBox="0 0 900 330" width="100%" role="img" aria-label="Diagrama del enlace Hub, satélite y VSAT">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a6f93" stop-opacity=".18"/><stop offset="1" stop-color="#0a6f93" stop-opacity="0"/></linearGradient></defs>
+<rect x="0" y="0" width="900" height="330" fill="url(#sky)"/>
+<rect x="0" y="282" width="900" height="48" fill="#7fb7c9" opacity=".35"/>
+<!-- satellite -->
+<g transform="translate(450 62)"><rect x="-70" y="-10" width="50" height="20" fill="#0a6f93"/><rect x="20" y="-10" width="50" height="20" fill="#0a6f93"/><rect x="-18" y="-22" width="36" height="44" rx="4" fill="currentColor" style="color:var(--ink)"/><circle cx="0" cy="30" r="8" fill="#ff2e7e"/></g>
+<text x="450" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" style="color:var(--ink)">Satélite GEO · PIRE 40 dBW · G/T 4 (claro) / 2.8 (lluvia) dB/K</text>
+<!-- links -->
+<line x1="150" y1="250" x2="440" y2="95" stroke="#0a6f93" stroke-width="4" stroke-dasharray="10 6"/>
+<line x1="460" y1="95" x2="750" y2="250" stroke="#ff2e7e" stroke-width="4" stroke-dasharray="10 6"/>
+<g font-size="14" fill="currentColor" style="color:var(--ink)">
+<text x="120" y="150">↑ Subida 30 GHz</text><text x="120" y="170">d = 36 020 km</text><text x="120" y="190">A<tspan font-size="10">gas</tspan> 0.3 dB · A<tspan font-size="10">lluvia</tspan> 4.6 dB</text>
+<text x="640" y="150">↓ Bajada 20 GHz</text><text x="640" y="170">d = 35 983 km</text><text x="640" y="190">A<tspan font-size="10">gas</tspan> 0.11 dB · A<tspan font-size="10">lluvia</tspan> 2.2 dB</text>
+</g>
+<!-- dishes -->
+<g transform="translate(150 262)"><path d="M-34 -8 Q0 34 34 -8" fill="none" stroke="currentColor" style="color:var(--ink)" stroke-width="6"/><line x1="0" y1="10" x2="0" y2="22" stroke="currentColor" style="color:var(--ink)" stroke-width="5"/></g>
+<g transform="translate(750 262)"><path d="M-28 -6 Q0 28 28 -6" fill="none" stroke="currentColor" style="color:var(--ink)" stroke-width="6"/><line x1="0" y1="8" x2="0" y2="22" stroke="currentColor" style="color:var(--ink)" stroke-width="5"/></g>
+<g font-size="14" font-weight="600" fill="currentColor" style="color:var(--ink)">
+<text x="40" y="312">Hub (A): PIRE 50 dBW · L<tspan font-size="10">alim</tspan> 0.15 dB · BW 36 MHz</text>
+<text x="560" y="312">VSAT (B): G/T 18.3 / 16.8 dB/K · BW 4 MHz</text>
+</g>
+</svg>
+</div>
+
+<div class="step"><div class="n">1</div><div>
+<b>Pérdida en espacio libre de cada tramo.</b> Se usa d en km y f en GHz.
+<div class="f"><span class="src">Formulario · pág. 2</span><br><span class="eq">γ<sub>0</sub>(dB) = 92.44 + 20·log(d × f)</span></div>
+<p>Subida: γ<sub>0,up</sub> = 92.44 + 20·log(36 020 × 30) = 92.44 + 120.67 = <b>213.11 dB</b><br>
+Bajada: γ<sub>0,down</sub> = 92.44 + 20·log(35 983 × 20) = 92.44 + 117.14 = <b>209.58 dB</b></p>
+</div></div>
+
+<div class="step"><div class="n">2</div><div>
+<b>¿Se resta la pérdida de alimentación de 0.15 dB?</b> No. Según la pág. 1 del formulario la PIRE ya la incluye:
+<div class="f"><span class="src">Formulario · pág. 1</span><br><span class="eq">PIRE(dBW) = P<sub>Tx</sub>(dBW) + G<sub>Ant Tx</sub>(dBi) − L<sub>alim</sub>(dB)</span></div>
+<p class="note">Como el dato es la PIRE (50 dBW), la L<sub>alim</sub> ya está descontada. Los 36 MHz son el ancho del transpondedor; la portadora ocupa 4 MHz.</p>
+</div></div>
+
+<div class="step"><div class="n">3</div><div>
+<b>C/N₀ de subida y de bajada</b>, en cielo claro y con lluvia (se usa el G/T de lluvia y se resta A<sub>lluvia</sub>).
+<div class="f"><span class="src">Formulario · pág. 5</span><br>
+<span class="eq">(C/N₀)<sub>claro</sub> = PIRE + (G/T)<sub>claro</sub> − A<sub>0</sub> − A<sub>gas</sub> − 10·log k</span><br>
+<span class="eq">(C/N₀)<sub>lluvia</sub> = PIRE + (G/T)<sub>lluvia</sub> − A<sub>0</sub> − A<sub>lluvia</sub> − A<sub>gas</sub> − 10·log k</span><br>
+<span class="note">con 10·log k = −228.6 dBW/K·Hz (pág. 6), así que “−10·log k” suma +228.6</span></div>
+</div></div>
+
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tramo</th><th class="r">PIRE</th><th class="r">G/T</th><th class="r">−A₀</th><th class="r">−A<sub>gas</sub></th><th class="r">−A<sub>lluvia</sub></th><th class="r">−10 log k</th><th class="r">C/N₀ (dB‑Hz)</th></tr></thead>
+<tbody>
+<tr><td>Subida · claro</td><td class="r">50</td><td class="r">+4.0</td><td class="r">−213.11</td><td class="r">−0.30</td><td class="r">0</td><td class="r">+228.6</td><td class="r"><b>69.19</b></td></tr>
+<tr><td>Subida · lluvia</td><td class="r">50</td><td class="r">+2.8</td><td class="r">−213.11</td><td class="r">−0.30</td><td class="r">−4.6</td><td class="r">+228.6</td><td class="r"><b>63.39</b></td></tr>
+<tr><td>Bajada · claro</td><td class="r">40</td><td class="r">+18.3</td><td class="r">−209.58</td><td class="r">−0.11</td><td class="r">0</td><td class="r">+228.6</td><td class="r"><b>77.21</b></td></tr>
+<tr><td>Bajada · lluvia</td><td class="r">40</td><td class="r">+16.8</td><td class="r">−209.58</td><td class="r">−0.11</td><td class="r">−2.2</td><td class="r">+228.6</td><td class="r"><b>73.51</b></td></tr>
+</tbody></table></div>
+
+<div class="step"><div class="n">4</div><div>
+<b>C/N₀ del enlace completo.</b> El ruido de subida y el de bajada se suman en lineal (como resistencias en paralelo).
+<div class="f"><span class="src">Formulario · pág. 2</span><br><span class="eq">(C/N₀)<sub>enlace</sub> = 10·log <span class="fr"><span>1</span><span>1/(C/N₀)<sub>up</sub> + 1/(C/N₀)<sub>down</sub></span></span></span></div>
+<p>Claro: 10<sup>−6.919</sup> + 10<sup>−7.721</sup> = 1.206×10<sup>−7</sup> + 1.902×10<sup>−8</sup> = 1.396×10<sup>−7</sup> → <b>68.55 dB‑Hz</b><br>
+Lluvia: 10<sup>−6.339</sup> + 10<sup>−7.351</sup> = 4.585×10<sup>−7</sup> + 4.459×10<sup>−8</sup> = 5.031×10<sup>−7</sup> → <b>62.98 dB‑Hz</b></p>
+<p class="note">La subida limita el enlace porque es la más débil (69 frente a 77 dB‑Hz). En lluvia se toma el peor caso: llueve en ambos tramos a la vez.</p>
+</div></div>
+
+<div class="step"><div class="n">5</div><div>
+<b>C/N del enlace:</b> se resta el ancho de banda de la portadora, 10·log(4×10⁶) = 66.02 dB.
+<div class="f"><span class="src">Formulario · pág. 5</span><br><span class="eq">C/N = C/N₀ − 10·log(BW)</span></div>
+</div></div>
+
+<div class="step"><div class="n">6</div><div>
+<b>Eb/N₀ del enlace.</b>
+<div class="f"><span class="src">Formulario · pág. 5</span><br><span class="eq">(E<sub>b</sub>/N₀)<sub>dB</sub> = (C/N)<sub>dB</sub> + 10·log(BW / R<sub>b</sub>)</span></div>
+<p>Como BW = R<sub>b</sub> = 4 M, el término 10·log(4M/4M) vale 0, así que <b>E<sub>b</sub>/N₀ = C/N</b>. Es lo mismo que hacer C/N₀ − 10·log R<sub>b</sub>.</p>
+</div></div>
+
+<div class="grid two">
+<div class="res">
+<table style="background:transparent"><thead><tr><th>Resultado</th><th class="r">Cielo claro</th><th class="r">Lluvia</th></tr></thead><tbody>
+<tr><td>(C/N)<sub>up</sub> = C/N₀ − 66.02</td><td class="r">3.17 dB</td><td class="r">−2.63 dB</td></tr>
+<tr><td>(C/N)<sub>down</sub></td><td class="r">11.19 dB</td><td class="r">7.49 dB</td></tr>
+<tr><td><b>C/N₀ enlace</b></td><td class="r"><b>68.55 dB‑Hz</b></td><td class="r"><b>62.98 dB‑Hz</b></td></tr>
+<tr><td><b>C/N enlace</b></td><td class="r"><b>2.53 dB</b></td><td class="r"><b>−3.04 dB</b></td></tr>
+<tr><td><b>Eb/N₀ enlace</b></td><td class="r"><b>2.53 dB</b></td><td class="r"><b>−3.04 dB</b></td></tr>
+</tbody></table>
+</div>
+<div class="pic">
+<p style="margin:6px 4px 10px"><b>De dónde sale el C/N₀ de subida (cielo claro)</b>: aportes en dB</p>
+<div class="bars" id="wf"></div>
+</div>
+</div>
+</div></section>
+
+<!-- ===================== P3 ===================== -->
+<section class="band alt" id="p3"><div class="wrap">
+<h2>Pregunta 3: atenuación por lluvia en el enlace descendente (20 GHz)</h2>
+<p>El enlace UTP Lima ↔ Contamana tiene una confiabilidad del 99.92 %, así que el porcentaje de indisponibilidad es <b>p = 100 − 99.92 = 0.08 %</b>. En el descendente las dos estaciones reciben a 20 GHz, así que se calcula para ambas. Si el profesor pide una sola, la receptora remota suele ser <b>Contamana</b>.</p>
+
+<div class="grid two">
+<div class="pic">
+<svg viewBox="0 0 520 300" width="100%" role="img" aria-label="Geometría del trayecto oblicuo a través de la lluvia">
+<rect x="0" y="250" width="520" height="50" fill="#7fb7c9" opacity=".35"/>
+<rect x="0" y="40" width="520" height="2" fill="#ff2e7e"/>
+<text x="10" y="32" font-size="14" fill="#ff2e7e" font-weight="700">h<tspan font-size="10">R</tspan> = h₀ + 0.36 (altura de lluvia)</text>
+<g stroke="#0a6f93" stroke-width="2" opacity=".5">
+<line x1="140" y1="60" x2="130" y2="80"/><line x1="200" y1="90" x2="190" y2="110"/><line x1="260" y1="70" x2="250" y2="90"/><line x1="320" y1="120" x2="310" y2="140"/><line x1="230" y1="150" x2="220" y2="170"/><line x1="160" y1="180" x2="150" y2="200"/><line x1="380" y1="80" x2="370" y2="100"/><line x1="290" y1="200" x2="280" y2="220"/></g>
+<line x1="60" y1="245" x2="420" y2="41" stroke="currentColor" style="color:var(--ink)" stroke-width="4"/>
+<line x1="420" y1="41" x2="500" y2="0" stroke="currentColor" style="color:var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="60" y1="245" x2="420" y2="245" stroke="#0a6f93" stroke-width="3"/>
+<line x1="420" y1="245" x2="420" y2="41" stroke="#0a6f93" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M120 245 A60 60 0 0 0 112 216" fill="none" stroke="#ff2e7e" stroke-width="3"/>
+<g font-size="15" fill="currentColor" style="color:var(--ink)" font-weight="600">
+<text x="128" y="236">θ</text>
+<text x="200" y="130" transform="rotate(-29 200 130)">L<tspan font-size="11">S</tspan> = (h<tspan font-size="11">R</tspan>−h<tspan font-size="11">S</tspan>)/sen θ</text>
+<text x="190" y="270">L<tspan font-size="11">G</tspan> = L<tspan font-size="11">S</tspan>·cos θ</text>
+<text x="430" y="150">h<tspan font-size="11">R</tspan>−h<tspan font-size="11">S</tspan></text>
+<text x="20" y="292">Estación (altura h<tspan font-size="11">S</tspan> sobre el mar)</text>
+<text x="440" y="20">al satélite</text></g>
+<g transform="translate(60 250)"><path d="M-16 -4 Q0 14 16 -4" fill="none" stroke="currentColor" style="color:var(--ink)" stroke-width="4"/></g>
+</svg>
+<p class="note" style="margin:6px">Solo el tramo bajo la isoterma de 0 °C (h<sub>R</sub>) atraviesa lluvia líquida. L<sub>S</sub> es ese tramo oblicuo y L<sub>G</sub> su proyección horizontal.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Datos de partida</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Dato</th><th class="r">UTP Lima</th><th class="r">Contamana</th><th>De dónde sale</th></tr></thead>
+<tbody>
+<tr><td>Latitud φ</td><td class="r">−12.067°</td><td class="r">−7.347°</td><td>12°04′01″ = 12 + 4/60 + 1/3600</td></tr>
+<tr><td>h<sub>S</sub></td><td class="r">0.101 km</td><td class="r">0.168 km</td><td>Altitud del cuadro</td></tr>
+<tr><td>θ</td><td class="r">60°</td><td class="r">42°</td><td>Cuadro</td></tr>
+<tr><td>Polarización</td><td class="r">H (τ = 0°)</td><td class="r">V (τ = 90°)</td><td>Cuadro</td></tr>
+<tr><td>R<sub>0.01</sub></td><td class="r">17.458 mm/h</td><td class="r">111.808 mm/h</td><td>Formulario pág. 8 (Lima / Loreto, 0.01 %)</td></tr>
+<tr><td>h₀</td><td class="r">5 km</td><td class="r">5 km</td><td>Formulario pág. 4: 0 ≥ φ ≥ −21 → h₀ = 5</td></tr>
+<tr><td>k<sub>H</sub>, α<sub>H</sub>, k<sub>V</sub>, α<sub>V</sub></td><td colspan="2" class="r">0.0916427, 1.0568, 0.0961112, 0.9847</td><td>Formulario pág. 7, fila 20 GHz</td></tr>
+</tbody></table></div>
+<p class="note">Contamana está en el departamento de <b>Loreto</b>, por eso se usa esa columna de la tabla de intensidad de lluvia.</p>
+</div>
+</div>
+
+<h3>Cálculo paso a paso</h3>
+
+<div class="step"><div class="n">1</div><div>
+<b>Coeficientes k y α para la polarización y elevación de cada estación.</b>
+<div class="f"><span class="src">Formulario · pág. 6</span><br>
+<span class="eq">k = [k<sub>H</sub> + k<sub>V</sub> + (k<sub>H</sub> − k<sub>V</sub>)·cos²θ·cos 2τ] / 2</span><br>
+<span class="eq">α = [k<sub>H</sub>α<sub>H</sub> + k<sub>V</sub>α<sub>V</sub> + (k<sub>H</sub>α<sub>H</sub> − k<sub>V</sub>α<sub>V</sub>)·cos²θ·cos 2τ] / 2k</span></div>
+<p class="note">Horizontal: τ = 0° → cos 2τ = +1. Vertical: τ = 90° → cos 2τ = −1. La columna k<sub>C</sub>/α<sub>C</sub> de la tabla es para polarización circular (τ = 45°), que no aplica aquí.</p>
+</div></div>
+
+<div class="step"><div class="n">2</div><div>
+<b>Atenuación específica.</b>
+<div class="f"><span class="src">Formulario · pág. 2</span><br><span class="eq">γ<sub>R</sub> = k · R<sub>0.01</sub><sup>α</sup> &nbsp; (dB/km)</span></div>
+</div></div>
+
+<div class="step"><div class="n">3</div><div>
+<b>Altura de lluvia y longitudes del trayecto</b> (θ ≥ 5°).
+<div class="f"><span class="src">Formulario · págs. 2 y 4</span><br>
+<span class="eq">h<sub>R</sub> = h₀ + 0.36 = 5.36 km</span> &nbsp;&nbsp; <span class="eq">L<sub>S</sub> = (h<sub>R</sub> − h<sub>S</sub>) / sen θ</span> &nbsp;&nbsp; <span class="eq">L<sub>G</sub> = L<sub>S</sub>·cos θ</span></div>
+</div></div>
+
+<div class="step"><div class="n">4</div><div>
+<b>Factor de reducción horizontal</b> (la celda de lluvia no cubre todo el trayecto).
+<div class="f"><span class="src">Formulario · pág. 7</span><br><span class="eq">r<sub>0.01</sub> = <span class="fr"><span>1</span><span>1 + 0.78·√(L<sub>G</sub>γ<sub>R</sub>/f) − 0.38·(1 − e<sup>−2L<sub>G</sub></sup>)</span></span></span></div>
+</div></div>
+
+<div class="step"><div class="n">5</div><div>
+<b>Ángulo ζ y longitud ajustada L<sub>R</sub>.</b>
+<div class="f"><span class="src">Formulario · págs. 7 y 4</span><br><span class="eq">ζ = tan<sup>−1</sup>[(h<sub>R</sub> − h<sub>S</sub>) / (L<sub>G</sub>·r<sub>0.01</sub>)]</span><br>
+<span class="eq">si ζ &gt; θ: L<sub>R</sub> = L<sub>G</sub>·r<sub>0.01</sub> / cos θ &nbsp;&nbsp; si no: L<sub>R</sub> = (h<sub>R</sub> − h<sub>S</sub>) / sen θ</span></div>
+<p class="note">En la norma UIT‑R P.618 la condición es ζ &gt; θ. En las dos estaciones se cumple (60.6° &gt; 60° y 60.8° &gt; 42°).</p>
+</div></div>
+
+<div class="step"><div class="n">6</div><div>
+<b>Factor de ajuste vertical.</b>
+<div class="f"><span class="src">Formulario · págs. 4 y 7</span><br><span class="eq">χ = 36 − |φ| &nbsp; (|φ| &lt; 36°)</span><br>
+<span class="eq">v<sub>0.01</sub> = <span class="fr"><span>1</span><span>1 + √(sen θ)·[ 31·(1 − e<sup>−θ/(1+χ)</sup>)·√(L<sub>R</sub>γ<sub>R</sub>)/f² − 0.45 ]</span></span></span></div>
+</div></div>
+
+<div class="step"><div class="n">7</div><div>
+<b>Longitud efectiva y atenuación excedida el 0.01 % del tiempo.</b>
+<div class="f"><span class="src">Formulario · págs. 4 y 2</span><br><span class="eq">L<sub>E</sub> = L<sub>R</sub>·v<sub>0.01</sub></span> &nbsp;&nbsp; <span class="eq">A<sub>0.01</sub> = γ<sub>R</sub>·L<sub>E</sub></span></div>
+</div></div>
+
+<div class="step"><div class="n">8</div><div>
+<b>Escalar a p = 0.08 %</b> (99.92 % de disponibilidad).
+<div class="f"><span class="src">Formulario · pág. 6</span><br><span class="eq">A<sub>p</sub> = 0.12 · A<sub>0.01</sub> · p<sup>−(0.546 + 0.043·log p)</sup></span></div>
+<p>Exponente: 0.546 + 0.043·log(0.08) = 0.546 − 0.0472 = 0.4988 → 0.08<sup>−0.4988</sup> = 3.528 → A<sub>p</sub> = 0.12 × 3.528 × A<sub>0.01</sub> = <b>0.4234 · A<sub>0.01</sub></b></p>
+</div></div>
+
+<div class="scroll"><table class="stack">
+<thead><tr><th>Paso</th><th class="r">UTP Lima (H, θ = 60°)</th><th class="r">Contamana (V, θ = 42°)</th></tr></thead>
+<tbody>
+<tr><td>cos²θ · cos 2τ</td><td class="r">0.25 × (+1) = 0.25</td><td class="r">0.5523 × (−1) = −0.5523</td></tr>
+<tr><td>1 · k</td><td class="r">0.09332</td><td class="r">0.09511</td></tr>
+<tr><td>1 · α</td><td class="r">1.0290</td><td class="r">1.0003</td></tr>
+<tr><td><b>2 · γ<sub>R</sub> = kR<sup>α</sup></b></td><td class="r"><b>1.77 dB/km</b></td><td class="r"><b>10.65 dB/km</b></td></tr>
+<tr><td>3 · h<sub>R</sub> − h<sub>S</sub></td><td class="r">5.259 km</td><td class="r">5.192 km</td></tr>
+<tr><td>3 · L<sub>S</sub></td><td class="r">6.073 km</td><td class="r">7.759 km</td></tr>
+<tr><td>3 · L<sub>G</sub></td><td class="r">3.036 km</td><td class="r">5.766 km</td></tr>
+<tr><td>4 · r<sub>0.01</sub></td><td class="r">0.9754</td><td class="r">0.5034</td></tr>
+<tr><td>5 · ζ</td><td class="r">60.61°</td><td class="r">60.79°</td></tr>
+<tr><td>5 · L<sub>R</sub></td><td class="r">5.923 km</td><td class="r">3.906 km</td></tr>
+<tr><td>6 · χ</td><td class="r">23.93°</td><td class="r">28.65°</td></tr>
+<tr><td>6 · v<sub>0.01</sub></td><td class="r">1.2599</td><td class="r">1.0621</td></tr>
+<tr><td>7 · L<sub>E</sub></td><td class="r">7.463 km</td><td class="r">4.148 km</td></tr>
+<tr><td>7 · A<sub>0.01</sub></td><td class="r">13.21 dB</td><td class="r">44.17 dB</td></tr>
+<tr class="tot"><td>8 · A<sub>0.08 %</sub> (atenuación adicional por lluvia)</td><td class="r">5.59 dB</td><td class="r">18.68 dB</td></tr>
+</tbody></table></div>
+
+<div class="res">
+<p class="big" style="margin:0">Contamana: γ<sub>R</sub> ≈ <b>10.65 dB/km</b>, A<sub>lluvia</sub> ≈ <b>18.7 dB</b></p>
+<p style="margin:.3em 0 0">UTP Lima: γ<sub>R</sub> ≈ 1.77 dB/km, A<sub>lluvia</sub> ≈ 5.6 dB. Contamana sufre mucho más por estar en la selva (111.8 mm/h frente a 17.5 mm/h en Lima) y por su menor elevación.</p>
+</div>
+<p class="note">Detalle de r<sub>0.01</sub> en Contamana: L<sub>G</sub>γ<sub>R</sub>/f = 5.766×10.647/20 = 3.070, su raíz es 1.752 y ×0.78 da 1.367. Como e<sup>−11.5</sup> ≈ 0, el último término vale 0.38. Entonces r = 1/(1 + 1.367 − 0.38) = 0.503.<br>
+Detalle de v<sub>0.01</sub>: θ/(1+χ) = 1.416, 31·(1 − e<sup>−1.416</sup>) = 23.48 y √(3.906×10.647) = 6.449, así que el corchete vale 23.48×6.449/400 − 0.45 = −0.0715. Con √sen 42° = 0.818 queda v = 1/(1 − 0.0585) = 1.062.</p>
+</div></section>
+
+<!-- ===================== Fórmulas ===================== -->
+<section class="band" id="formulas"><div class="wrap">
+<h2>Resumen: qué fórmula del formulario se usó y dónde</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Pregunta</th><th>Fórmula</th><th>Página</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td>(C/I)<sub>total</sub> = −10·log Σ 10<sup>−(C/I)<sub>k</sub>/10</sup></td><td>6</td></tr>
+<tr><td>P1</td><td>(C/(N+I))<sub>total</sub> = −10·log{10<sup>−(C/N)/10</sup> + 10<sup>−(C/I)/10</sup>}</td><td>6</td></tr>
+<tr><td>P2</td><td>γ₀ = 92.44 + 20·log(d·f)</td><td>2</td></tr>
+<tr><td>P2</td><td>PIRE = P<sub>Tx</sub> + G<sub>Tx</sub> − L<sub>alim</sub> (la PIRE ya incluye la alimentación)</td><td>1</td></tr>
+<tr><td>P2</td><td>(C/N₀)<sub>claro/lluvia</sub> = PIRE + G/T − A₀ − A<sub>lluvia</sub> − A<sub>gas</sub> − 10·log k</td><td>5</td></tr>
+<tr><td>P2</td><td>10·log k = −228.6 dBW/K·Hz</td><td>6</td></tr>
+<tr><td>P2</td><td>(C/N₀)<sub>enlace</sub> = 10·log[1/(1/(C/N₀)<sub>up</sub> + 1/(C/N₀)<sub>down</sub>)]</td><td>2</td></tr>
+<tr><td>P2</td><td>C/N = C/N₀ − 10·log BW; Eb/N₀ = C/N + 10·log(BW/R<sub>b</sub>)</td><td>5</td></tr>
+<tr><td>P3</td><td>k, α de 20 GHz (tabla) y fórmulas k<sub>C</sub>, α<sub>C</sub> con τ</td><td>7 y 6</td></tr>
+<tr><td>P3</td><td>R<sub>0.01</sub> por departamento (Lima, Loreto)</td><td>8</td></tr>
+<tr><td>P3</td><td>γ<sub>R</sub> = kR<sup>α</sup>; h<sub>R</sub> = h₀ + 0.36; A<sub>0.01</sub> = γ<sub>R</sub>L<sub>E</sub></td><td>2</td></tr>
+<tr><td>P3</td><td>h₀ por latitud; L<sub>S</sub>, L<sub>G</sub>, L<sub>R</sub>, χ, L<sub>E</sub></td><td>4</td></tr>
+<tr><td>P3</td><td>r<sub>0.01</sub> (ah<sub>0.01</sub>), ζ, v<sub>0.01</sub></td><td>7</td></tr>
+<tr><td>P3</td><td>A<sub>p</sub> = 0.12·A<sub>0.01</sub>·p<sup>−(0.546+0.043 log p)</sup></td><td>6</td></tr>
+</tbody></table></div>
+<p class="note">Supuestos: en P2 se toma el peor caso, con lluvia en los dos tramos a la vez. En P3 se usa la tabla de intensidad de lluvia del formulario (Loreto para Contamana) y la fórmula de escalado A<sub>p</sub> del propio formulario.</p>
+</div></section>
+
+<script>{
+const d1=[["Satélites adyacentes (ASI)",26,26],["Est. terrenas adyacentes (ATEI)",21,21],["Intermodulación (IM)",16,16],["Polarización cruzada (XPI)",20,13],["Interferencias MO (RFI)",22,22],["Reutilización (co‑canal)",18,18]];
+const lin=x=>Math.pow(10,-x/10);
+document.getElementById('t1').innerHTML=d1.map(([n,a,b])=>`<tr><td>${n}</td><td class="r">${a}</td><td class="r">${lin(a).toFixed(6)}</td><td class="r">${b}</td><td class="r">${lin(b).toFixed(6)}</td></tr>`).join('')+`<tr class="tot"><td>Suma Σ I/C</td><td></td><td class="r">0.067733</td><td></td><td class="r">0.107851</td></tr>`;
+const mx=lin(13);
+document.getElementById('bars').innerHTML=d1.map(([n,a,b])=>{const s=n.replace(/ \(.*\)/,'');return `<div class="row"><span>${s}</span><div><div class="bar" style="width:${lin(a)/mx*100}%"></div><div class="bar rain" style="width:${lin(b)/mx*100}%;margin-top:3px"></div></div><span class="v">${(lin(a)*1000).toFixed(1)} / ${(lin(b)*1000).toFixed(1)}</span></div>`}).join('');
+const wf=[["PIRE Hub",50],["G/T satélite",4],["−10 log k",228.6],["Espacio libre",-213.11],["Gases",-0.3],["= C/N₀ subida",69.19]];
+const m=228.6;
+document.getElementById('wf').innerHTML=wf.map(([n,v])=>`<div class="row"><span>${n}</span><div><div class="bar${v<0?' rain':''}" style="width:${Math.max(Math.abs(v)/m*100,1.5)}%"></div></div><span class="v">${v>0?'+':''}${v}</span></div>`).join('')+'<p class="note" style="margin:8px 4px">Los +228.6 dB de la constante de Boltzmann casi compensan los −213 dB del espacio libre; lo que queda (≈69 dB‑Hz) es el C/N₀.</p>';
+}</script>
+</body>
+</html>
